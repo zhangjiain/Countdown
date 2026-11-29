@@ -1,0 +1,480 @@
+:root {
+    color-scheme: light;
+    --page: #f5f4ef;
+    --paper: #fdfcf9;
+    --ink: #182638;
+    --muted: #586370;
+    --line: #deded7;
+    --accent: #f2cf91;
+    --focus: #91601e;
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--page);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; }
+
+.page-width {
+    width: min(100% - 3rem, 72rem);
+    margin-inline: auto;
+}
+
+.site-header {
+    border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+    min-height: 4.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    font-size: 1.0625rem;
+    font-weight: 750;
+    letter-spacing: .055em;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: .7rem;
+    background: var(--ink);
+    color: var(--accent);
+}
+
+.clock-icon {
+    display: inline-block;
+    position: relative;
+    width: 1em;
+    height: 1em;
+    flex: 0 0 1em;
+    border: 1.4px solid currentColor;
+    border-radius: 50%;
+}
+
+.clock-icon::after {
+    content: "";
+    position: absolute;
+    inset: 16% auto auto 45%;
+    width: 29%;
+    height: 38%;
+    border: solid currentColor;
+    border-width: 0 0 1.4px 1.4px;
+}
+
+.brand-mark .clock-icon { font-size: 1.25rem; }
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .5rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    background: transparent;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+
+.button:hover {
+    border-color: #c8c9c2;
+    background: #eeeee7;
+}
+
+.button[aria-disabled="true"] { cursor: progress; }
+
+.button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.fullscreen-icon {
+    display: grid;
+    grid-template: repeat(2, 5px) / repeat(2, 5px);
+    gap: 4px;
+}
+
+.fullscreen-icon i { border: 1.5px solid currentColor; }
+.fullscreen-icon i:nth-child(1) { border-width: 1.5px 0 0 1.5px; }
+.fullscreen-icon i:nth-child(2) { border-width: 1.5px 1.5px 0 0; }
+.fullscreen-icon i:nth-child(3) { border-width: 0 0 1.5px 1.5px; }
+.fullscreen-icon i:nth-child(4) { border-width: 0 1.5px 1.5px 0; }
+.fullscreen-icon--exit i { transform: rotate(180deg); }
+
+.main {
+    flex: 1;
+    padding-block: .25rem 2.4rem;
+}
+
+.hero {
+    --hero-image: url("assets/mountain-dawn.webp");
+    display: flex;
+    flex-direction: column;
+    min-height: 29rem;
+    padding: 3.15rem clamp(2rem, 4.25vw, 4.125rem) 2rem;
+    border: 1px solid #283648;
+    border-radius: 1.5rem;
+    background-color: #24364d;
+    background-image:
+        linear-gradient(90deg, #131f30 0%, rgba(19, 31, 48, .9) 25%, rgba(19, 31, 48, .68) 53%, rgba(19, 31, 48, .02) 100%),
+        linear-gradient(0deg, rgba(13, 24, 39, .82), transparent 55%),
+        var(--hero-image);
+    background-position: center, center, center 53%;
+    background-size: cover;
+    color: #f8f8f5;
+    box-shadow: 0 .75rem 1.6rem rgba(28, 37, 48, .12);
+}
+
+.hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin: 0 0 .9rem;
+    color: var(--accent);
+    font-size: .875rem;
+    font-weight: 650;
+    letter-spacing: .13em;
+    line-height: 1.7;
+}
+
+.hero-eyebrow::before {
+    content: "";
+    flex: 0 0 1.3rem;
+    height: 1px;
+    background: currentColor;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: clamp(2rem, 3.85vw, 3.25rem);
+    font-weight: 720;
+    line-height: 1.23;
+    letter-spacing: .02em;
+}
+
+.hero-timer {
+    margin-block: 1.4rem 1.8rem;
+}
+
+.countdown {
+    display: grid;
+    grid-template-columns: max-content repeat(3, minmax(5.6rem, max-content));
+    align-items: end;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+}
+
+.time-unit {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    gap: .5rem;
+    min-width: 0;
+    padding-inline: clamp(1.05rem, 2.55vw, 2.3rem);
+}
+
+.time-unit + .time-unit::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: .35rem;
+    width: 1px;
+    height: 3.35rem;
+    background: rgba(242, 243, 250, .28);
+}
+
+.time-unit--days {
+    justify-items: start;
+    padding-left: 0;
+}
+
+.time-unit dt {
+    grid-row: 2;
+    color: #d3dce7;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.time-unit dd {
+    grid-row: 1;
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: clamp(2rem, 4.5vw, 4rem);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 600;
+    line-height: .95;
+    letter-spacing: -.045em;
+}
+
+.time-unit--days dd {
+    color: var(--accent);
+    font-size: clamp(4.1rem, 9.8vw, 8.75rem);
+    font-weight: 660;
+    letter-spacing: -.075em;
+    padding-right: .075em;
+}
+
+.time-unit--days dt {
+    color: var(--accent);
+    padding-left: .18rem;
+}
+
+.hero-meta {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(242, 243, 250, .21);
+    color: #d3dce7;
+    font-size: .875rem;
+    line-height: 1.6;
+    letter-spacing: .025em;
+}
+
+.greeting {
+    align-content: center;
+    min-height: 9.5rem;
+}
+
+.greeting strong {
+    color: var(--accent);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 680;
+}
+
+.greeting p {
+    margin: .65rem 0 0;
+    color: #d3dce7;
+    line-height: 1.65;
+}
+
+.support-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 1.2rem;
+    margin-top: 1.35rem;
+}
+
+.info-card {
+    min-width: 0;
+    padding: 1.25rem 1.6rem 1.45rem;
+    border: 1px solid var(--line);
+    border-radius: 1.05rem;
+    background: var(--paper);
+}
+
+.card-heading {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.card-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    font-size: .9375rem;
+    font-weight: 700;
+    letter-spacing: .035em;
+}
+
+.card-icon {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: .45rem;
+    background: #f3ead7;
+    color: #805719;
+}
+
+.quote-icon {
+    padding-top: .17rem;
+    font: 700 2.25rem/1 Georgia, serif;
+}
+
+.quote-button {
+    padding-inline: .68rem;
+    border-color: transparent;
+    color: var(--muted);
+}
+
+.refresh-icon {
+    position: relative;
+    width: .8rem;
+    height: .8rem;
+    border: 1.4px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+}
+
+.refresh-icon::after {
+    content: "";
+    position: absolute;
+    right: -.12rem;
+    top: -.12rem;
+    width: .31rem;
+    height: .31rem;
+    border: solid currentColor;
+    border-width: 0 1.4px 1.4px 0;
+}
+
+.quote { margin: .63rem 0 0; }
+
+.quote blockquote {
+    margin: 0;
+    font-size: clamp(1.1rem, 1.7vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.quote figcaption, .date-note {
+    margin: .35rem 0 0;
+    color: var(--muted);
+    font-size: .875rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.quote figcaption::before {
+    content: "";
+    display: inline-block;
+    width: .85rem;
+    height: 1px;
+    margin-right: .5rem;
+    vertical-align: middle;
+    background: #91836a;
+}
+
+.date-icon {
+    position: relative;
+    width: 1.25rem;
+    height: 1.17rem;
+    margin-right: .18rem;
+    border: 1.5px solid #805719;
+    border-radius: .27rem;
+    background: linear-gradient(#805719, #805719) center .28rem / 100% 1px no-repeat;
+}
+
+.date-icon::before, .date-icon::after {
+    content: "";
+    position: absolute;
+    top: -.26rem;
+    width: 1.5px;
+    height: .35rem;
+    background: #805719;
+}
+
+.date-icon::before { left: .24rem; }
+.date-icon::after { right: .24rem; }
+
+.date-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35rem .75rem;
+    margin: .64rem 0 0;
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.date-weekday {
+    color: var(--muted);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+@media (max-width: 46rem) {
+    .hero { min-height: 25rem; }
+
+    .support-grid {
+        grid-template-columns: 1fr;
+        gap: .85rem;
+        margin-top: 1rem;
+    }
+}
+
+@media (max-width: 34rem) {
+    .page-width { width: calc(100% - 2rem); }
+    .header-inner { min-height: 4rem; }
+    .brand { gap: .55rem; font-size: 1rem; }
+    .brand-mark { width: 2rem; height: 2rem; border-radius: .55rem; }
+    .brand-mark .clock-icon { font-size: 1.05rem; }
+    .main { padding-bottom: 1.45rem; }
+
+    .hero {
+        min-height: 22rem;
+        padding: 2rem 1.2rem 1.25rem;
+        border-radius: 1.05rem;
+        background-image:
+            linear-gradient(90deg, rgba(19, 31, 48, .94), rgba(19, 31, 48, .55)),
+            linear-gradient(0deg, rgba(13, 24, 39, .84), transparent 70%),
+            var(--hero-image);
+        background-position: center, center, 63% center;
+    }
+
+    .hero-eyebrow {
+        gap: .5rem;
+        margin-bottom: .65rem;
+        letter-spacing: .05em;
+    }
+
+    .hero-eyebrow::before { flex-basis: .8rem; }
+    .hero h1 { font-size: clamp(1.65rem, 7.6vw, 2.25rem); }
+    .hero-timer { margin-block: 2rem 1.2rem; }
+
+    .countdown {
+        grid-template-columns: minmax(0, 1.34fr) repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .time-unit { gap: .43rem; padding-inline: 0; }
+    .time-unit + .time-unit::before { height: 2.3rem; bottom: .18rem; }
+    .time-unit dd { font-size: clamp(1.6rem, 7.6vw, 2.8rem); }
+    .time-unit--days dd { font-size: clamp(2.75rem, 14vw, 4.9rem); }
+    .time-unit--days dt { padding-left: .1rem; }
+    .hero-meta { padding-top: .85rem; }
+    .greeting { min-height: 5.5rem; }
+    .info-card { padding: .75rem 1.15rem 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button { transition: none; }
+}

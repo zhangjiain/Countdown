@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="查看距离高考还有多少天。倒计时按北京时间实时更新。">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>高考倒计时</title>
+    <link rel="stylesheet" href="gk.css">
+    <script src="gk.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="page-width header-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"><span class="clock-icon"></span></span>
+                <span>高考倒计时</span>
+            </div>
+            <button class="button fullscreen-button" id="fullscreen-toggle" type="button" hidden>
+                <span class="fullscreen-icon" id="fullscreen-enter" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                </span>
+                <span class="fullscreen-icon fullscreen-icon--exit" id="fullscreen-exit" aria-hidden="true" hidden>
+                    <i></i><i></i><i></i><i></i>
+                </span>
+                <span id="fullscreen-label">全屏</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="page-width main">
+        <section class="hero" aria-labelledby="hero-title">
+            <p class="hero-eyebrow">普通高等学校招生全国统一考试</p>
+            <h1 id="hero-title"><span id="countdown-prefix">距离 </span><span id="year">—</span> 年高考</h1>
+
+            <div class="hero-timer">
+                <dl class="countdown" id="countdown" aria-label="剩余时间">
+                    <div class="time-unit time-unit--days">
+                        <dt>天</dt>
+                        <dd id="days">—</dd>
+                    </div>
+                    <div class="time-unit">
+                        <dt>小时</dt>
+                        <dd id="hours">—</dd>
+                    </div>
+                    <div class="time-unit">
+                        <dt>分钟</dt>
+                        <dd id="minutes">—</dd>
+                    </div>
+                    <div class="time-unit">
+                        <dt>秒</dt>
+                        <dd id="seconds">—</dd>
+                    </div>
+                </dl>
+                <div id="greeting" class="greeting" hidden>
+                    <strong>高考进行中</strong>
+                    <p>愿你从容下笔，发挥出自己的水平。</p>
+                </div>
+                <noscript><p>请启用 JavaScript 查看实时倒计时。</p></noscript>
+            </div>
+
+            <div class="hero-meta">
+                <span class="clock-icon" aria-hidden="true"></span>
+                <span>按北京时间计时</span>
+            </div>
+        </section>
+
+        <div class="support-grid">
+            <section class="info-card quote-card" aria-labelledby="quote-title">
+                <div class="card-heading">
+                    <h2 id="quote-title"><span class="card-icon quote-icon" aria-hidden="true">“</span>每日一言</h2>
+                    <button class="button quote-button" id="quote-refresh" type="button" hidden>
+                        <span class="refresh-icon" aria-hidden="true"></span>
+                        <span>换一句</span>
+                    </button>
+                </div>
+                <figure class="quote" aria-live="polite" aria-atomic="true">
+                    <blockquote id="hitokoto">把眼前这一页读懂，就是今天的进步。</blockquote>
+                    <figcaption id="quote-source">备考寄语</figcaption>
+                </figure>
+            </section>
+
+            <section class="info-card date-card" aria-labelledby="date-title">
+                <div class="card-heading">
+                    <h2 id="date-title">倒计时目标日</h2>
+                    <span class="date-icon" aria-hidden="true"></span>
+                </div>
+                <p class="date-details">
+                    <time id="exam-date">—</time>
+                    <span id="exam-weekday" class="date-weekday"></span>
+                </p>
+                <p class="date-note">当日 00:00 · 北京时间</p>
+            </section>
+        </div>
+    </main>
+
+</body>
+</html>
