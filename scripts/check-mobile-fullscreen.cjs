@@ -1,0 +1,107 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const listeners = new Map();
+const elements = new Map();
+
+function makeElement(id) {
+    return {
+        id,
+        hidden: false,
+        textContent: id === 'quote-source' ? '一言' : '',
+        style: {
+            setProperty() {},
+            removeProperty() {},
+        },
+        setAttribute() {},
+        removeAttribute() {},
+        addEventListener(type, listener) {
+            listeners.set(`${id}:${type}`, listener);
+        },
+    };
+}
+
+const document = {
+    fullscreenEnabled: true,
+    fullscreenElement: null,
+    documentElement: makeElement('document-element'),
+    addEventListener(type, listener) {
+        listeners.set(`document:${type}`, listener);
+    },
+    getElementById(id) {
+        if (!elements.has(id)) {
+            elements.set(id, makeElement(id));
+        }
+        return elements.get(id);
+    },
+    querySelector() {
+        return makeElement('hero');
+    },
+    async exitFullscreen() {
+        this.fullscreenElement = null;
+    },
+};
+
+document.documentElement.requestFullscreen = async () => {
+    document.fullscreenElement = document.documentElement;
+};
+
+const orientationCalls = [];
+const screen = {
+    // Some mobile browsers/webviews expose physical screen pixels here.
+    width: Number(process.env.TEST_SCREEN_WIDTH || 1080),
+    height: Number(process.env.TEST_SCREEN_HEIGHT || 2400),
+    orientation: {
+        async lock(value) {
+            orientationCalls.push(value);
+        },
+        unlock() {},
+    },
+};
+
+const context = {
+    AbortSignal: { timeout() {} },
+    Date,
+    Image: class {
+        async decode() {
+            throw new Error('Image loading is outside this harness');
+        }
+    },
+    Intl,
+    JSON,
+    Math,
+    Promise,
+    URL,
+    document,
+    fetch: async () => {
+        throw new Error('Network is outside this harness');
+    },
+    localStorage: {
+        getItem() {
+            return null;
+        },
+        setItem() {},
+    },
+    screen,
+    setInterval() {},
+    setTimeout() {},
+};
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'gk.js'), 'utf8');
+vm.runInNewContext(source, context, { filename: 'gk.js' });
+
+async function main() {
+    listeners.get('document:DOMContentLoaded')();
+    await listeners.get('fullscreen-toggle:click')();
+
+    assert.equal(document.fullscreenElement, document.documentElement, 'the page should enter fullscreen');
+    assert.deepEqual(orientationCalls, ['landscape'], 'a phone entering fullscreen should request landscape orientation');
+    console.log('PASS: mobile fullscreen requests landscape orientation');
+}
+
+main().catch((error) => {
+    console.error(`FAIL: ${error.message}`);
+    process.exitCode = 1;
+});

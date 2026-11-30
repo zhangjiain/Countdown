@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fullscreenExit = document.getElementById('fullscreen-exit');
 
     async function lockLandscapeForFullscreen() {
-        if (!screen.orientation?.lock || Math.max(screen.width, screen.height) > 1024) {
+        if (!screen.orientation?.lock) {
             return;
         }
 
