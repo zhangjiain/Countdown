@@ -195,6 +195,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const fullscreenEnter = document.getElementById('fullscreen-enter');
     const fullscreenExit = document.getElementById('fullscreen-exit');
 
+    async function lockLandscapeForFullscreen() {
+        if (!screen.orientation?.lock || Math.max(screen.width, screen.height) > 1024) {
+            return;
+        }
+
+        try {
+            await screen.orientation.lock('landscape');
+        } catch {
+            // Some browsers allow fullscreen but do not permit orientation locking.
+        }
+    }
+
+    function unlockScreenOrientation() {
+        try {
+            screen.orientation?.unlock?.();
+        } catch {
+            // Orientation unlock is optional and may be blocked by the browser.
+        }
+    }
+
     function updateFullscreenButton() {
         const isFullscreen = Boolean(document.fullscreenElement);
         fullscreenLabel.textContent = isFullscreen ? '退出全屏' : '全屏';
@@ -206,13 +226,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.fullscreenEnabled) {
         fullscreenButton.hidden = false;
         updateFullscreenButton();
-        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('fullscreenchange', () => {
+            updateFullscreenButton();
+            if (!document.fullscreenElement) {
+                unlockScreenOrientation();
+            }
+        });
         fullscreenButton.addEventListener('click', async () => {
             try {
                 if (document.fullscreenElement) {
                     await document.exitFullscreen();
                 } else {
                     await document.documentElement.requestFullscreen();
+                    await lockLandscapeForFullscreen();
                 }
             } catch {
                 updateFullscreenButton();
