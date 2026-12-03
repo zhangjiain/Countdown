@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="查看距离高考还有多少天。倒计时按北京时间实时更新。">
-    <meta name="theme-color" content="#f5f4ef">
+    <meta name="theme-color" content="#f6f7f2">
     <title>高考倒计时</title>
     <link rel="stylesheet" href="gk.css">
     <script src="gk.js" defer></script>
@@ -14,25 +14,41 @@
         <div class="page-width header-inner">
             <div class="brand">
                 <span class="brand-mark" aria-hidden="true">
-                    <img src="https://q.qlogo.cn/headimg_dl?dst_uin=2083496793&amp;spec=640&amp;img_type=jpg" alt="" decoding="async" referrerpolicy="no-referrer">
+                    <svg class="brand-fallback" viewBox="0 0 24 24" fill="none"><path d="M12 6.5C9.5 4.8 6.5 4.5 3 5v14c3.5-.5 6.5-.2 9 1.5 2.5-1.7 5.5-2 9-1.5V5c-3.5-.5-6.5-.2-9 1.5Zm0 0v14M6.5 9h2m7 0h2m-11 4h2m7 0h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <img id="brand-avatar" src="https://q.qlogo.cn/headimg_dl?dst_uin=2083496793&amp;spec=640&amp;img_type=jpg" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
                 </span>
-                <span>高考倒计时</span>
+                <span class="brand-text">
+                    <span class="brand-name">高考倒计时</span>
+                    <span class="brand-subtitle">GAOKAO COUNTDOWN</span>
+                </span>
             </div>
-            <button class="button fullscreen-button" id="fullscreen-toggle" type="button" hidden>
-                <span class="fullscreen-icon" id="fullscreen-enter" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i>
-                </span>
-                <span class="fullscreen-icon fullscreen-icon--exit" id="fullscreen-exit" aria-hidden="true" hidden>
-                    <i></i><i></i><i></i><i></i>
-                </span>
-                <span id="fullscreen-label">全屏</span>
-            </button>
+            <p class="header-note"><span aria-hidden="true"></span>专注此刻，奔赴理想</p>
         </div>
     </header>
 
     <main class="page-width main">
+        <div class="page-intro">
+            <div>
+                <p class="intro-eyebrow">从容备考 · 每日向前</p>
+                <p class="intro-title">心有所向，每一天都算数<span>。</span></p>
+            </div>
+            <p class="intro-description">把目光放在眼前，把脚步交给今天。</p>
+        </div>
+
         <section class="hero" aria-labelledby="hero-title">
-            <p class="hero-eyebrow">普通高等学校招生全国统一考试</p>
+            <p class="hero-eyebrow"><span aria-hidden="true"></span>普通高等学校招生全国统一考试</p>
+            <div class="hero-aside">
+                <span class="hero-aside-copy" aria-hidden="true">下一站，理想。</span>
+                <button class="button fullscreen-button" id="fullscreen-toggle" type="button" hidden>
+                    <span class="fullscreen-icon" id="fullscreen-enter" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i>
+                    </span>
+                    <span class="fullscreen-icon fullscreen-icon--exit" id="fullscreen-exit" aria-hidden="true" hidden>
+                        <i></i><i></i><i></i><i></i>
+                    </span>
+                    <span id="fullscreen-label">全屏</span>
+                </button>
+            </div>
             <h1 id="hero-title"><span id="countdown-prefix">距离 </span><span id="year">—</span> 年高考</h1>
 
             <div class="hero-timer">
@@ -62,15 +78,15 @@
             </div>
 
             <div class="hero-meta">
-                <span class="clock-icon" aria-hidden="true"></span>
-                <span>按北京时间计时</span>
+                <span class="hero-clock"><span class="clock-icon" aria-hidden="true"></span>按北京时间计时</span>
+                <span class="hero-meta-note">沉下心来，答案就在前方。</span>
             </div>
         </section>
 
         <div class="support-grid">
             <section class="info-card quote-card" aria-labelledby="quote-title">
                 <div class="card-heading">
-                    <h2 id="quote-title"><span class="card-icon quote-icon" aria-hidden="true">“</span>每日一言</h2>
+                    <h2 id="quote-title"><span class="card-icon quote-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 7H5v5h4.5v3L6 18m13-11h-4.5v5H19v3l-3.5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>每日一言</h2>
                     <button class="button quote-button" id="quote-refresh" type="button" hidden>
                         <span class="refresh-icon" aria-hidden="true"></span>
                         <span>换一句</span>
@@ -84,8 +100,7 @@
 
             <section class="info-card date-card" aria-labelledby="date-title">
                 <div class="card-heading">
-                    <h2 id="date-title">倒计时目标日</h2>
-                    <span class="date-icon" aria-hidden="true"></span>
+                    <h2 id="date-title"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 3.5v4m8-4v4M4 10h16m-12 4h2m4 0h2m-8 3h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>倒计时目标日</h2>
                 </div>
                 <p class="date-details">
                     <time id="exam-date">—</time>
@@ -96,5 +111,9 @@
         </div>
     </main>
 
+    <footer class="page-width site-footer">
+        <p><span class="footer-spark" aria-hidden="true">✦</span>心有所向 · 全力以赴</p>
+        <p>慢慢来，也是在向前。</p>
+    </footer>
 </body>
 </html>

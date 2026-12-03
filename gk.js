@@ -94,6 +94,14 @@ function startDailyWallpaper(hero) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const brandAvatar = document.getElementById('brand-avatar');
+    const showBrandFallback = () => { brandAvatar.hidden = true; };
+    brandAvatar.addEventListener('error', showBrandFallback, { once: true });
+    brandAvatar.addEventListener('load', () => { brandAvatar.hidden = false; }, { once: true });
+    if (brandAvatar.complete) {
+        brandAvatar.hidden = brandAvatar.naturalWidth === 0;
+    }
+
     const countdown = document.getElementById('countdown');
     const prefix = document.getElementById('countdown-prefix');
     const greeting = document.getElementById('greeting');
@@ -191,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const fullscreenButton = document.getElementById('fullscreen-toggle');
+    const hero = document.querySelector('.hero');
     const fullscreenLabel = document.getElementById('fullscreen-label');
     const fullscreenEnter = document.getElementById('fullscreen-enter');
     const fullscreenExit = document.getElementById('fullscreen-exit');
@@ -216,9 +225,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateFullscreenButton() {
-        const isFullscreen = Boolean(document.fullscreenElement);
+        const isFullscreen = document.fullscreenElement === hero;
         fullscreenLabel.textContent = isFullscreen ? '退出全屏' : '全屏';
-        fullscreenButton.setAttribute('aria-label', isFullscreen ? '退出全屏' : '进入全屏');
+        fullscreenButton.setAttribute('aria-label', isFullscreen ? '退出倒计时卡片全屏' : '倒计时卡片全屏');
         fullscreenEnter.hidden = isFullscreen;
         fullscreenExit.hidden = !isFullscreen;
     }
@@ -232,12 +241,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 unlockScreenOrientation();
             }
         });
+        document.addEventListener('keydown', async (event) => {
+            if (event.key === 'Escape' && document.fullscreenElement === hero) {
+                try {
+                    await document.exitFullscreen();
+                } catch {
+                    updateFullscreenButton();
+                }
+            }
+        });
         fullscreenButton.addEventListener('click', async () => {
             try {
                 if (document.fullscreenElement) {
                     await document.exitFullscreen();
                 } else {
-                    await document.documentElement.requestFullscreen();
+                    await hero.requestFullscreen();
                     await lockLandscapeForFullscreen();
                 }
             } catch {
@@ -248,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateCountdown();
     setInterval(updateCountdown, 1000);
-    startDailyWallpaper(document.querySelector('.hero'));
+    startDailyWallpaper(hero);
 
     quoteButton.hidden = false;
     quoteButton.addEventListener('click', () => refreshQuote(true));

@@ -5,6 +5,7 @@ const vm = require('node:vm');
 
 const listeners = new Map();
 const elements = new Map();
+const hero = makeElement('hero');
 
 function makeElement(id) {
     return {
@@ -37,7 +38,7 @@ const document = {
         return elements.get(id);
     },
     querySelector() {
-        return makeElement('hero');
+        return hero;
     },
     async exitFullscreen() {
         this.fullscreenElement = null;
@@ -46,6 +47,9 @@ const document = {
 
 document.documentElement.requestFullscreen = async () => {
     document.fullscreenElement = document.documentElement;
+};
+hero.requestFullscreen = async () => {
+    document.fullscreenElement = hero;
 };
 
 const orientationCalls = [];
@@ -57,7 +61,9 @@ const screen = {
         async lock(value) {
             orientationCalls.push(value);
         },
-        unlock() {},
+        unlock() {
+            orientationCalls.push('unlock');
+        },
     },
 };
 
@@ -96,9 +102,34 @@ async function main() {
     listeners.get('document:DOMContentLoaded')();
     await listeners.get('fullscreen-toggle:click')();
 
-    assert.equal(document.fullscreenElement, document.documentElement, 'the page should enter fullscreen');
+    assert.equal(document.fullscreenElement, hero, 'only the countdown card should enter fullscreen');
     assert.deepEqual(orientationCalls, ['landscape'], 'a phone entering fullscreen should request landscape orientation');
-    console.log('PASS: mobile fullscreen requests landscape orientation');
+    listeners.get('document:fullscreenchange')();
+    assert.equal(elements.get('fullscreen-label').textContent, '退出全屏');
+
+    await listeners.get('fullscreen-toggle:click')();
+    listeners.get('document:fullscreenchange')();
+    assert.equal(document.fullscreenElement, null, 'the card control should exit fullscreen');
+    assert.equal(elements.get('fullscreen-label').textContent, '全屏');
+    assert.deepEqual(orientationCalls, ['landscape', 'unlock']);
+
+    await listeners.get('fullscreen-toggle:click')();
+    document.fullscreenElement = null;
+    listeners.get('document:fullscreenchange')();
+    assert.equal(elements.get('fullscreen-label').textContent, '全屏', 'native exit should restore the control');
+    assert.deepEqual(orientationCalls, ['landscape', 'unlock', 'landscape', 'unlock']);
+
+    await listeners.get('fullscreen-toggle:click')();
+    await listeners.get('document:keydown')({ key: 'Escape' });
+    listeners.get('document:fullscreenchange')();
+    assert.equal(document.fullscreenElement, null, 'Escape should exit the countdown card');
+    assert.equal(elements.get('fullscreen-label').textContent, '全屏');
+
+    hero.requestFullscreen = async () => { throw new Error('Fullscreen denied'); };
+    await listeners.get('fullscreen-toggle:click')();
+    assert.equal(document.fullscreenElement, null);
+    assert.equal(elements.get('fullscreen-label').textContent, '全屏');
+    console.log('PASS: card fullscreen, landscape lock, control/native exit, and rejected request');
 }
 
 main().catch((error) => {
