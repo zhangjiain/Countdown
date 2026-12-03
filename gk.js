@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await screen.orientation.lock('landscape');
         } catch {
-            // Some browsers allow fullscreen but do not permit orientation locking.
+            // A portrait fullscreen viewport uses the CSS landscape scene fallback.
         }
     }
 

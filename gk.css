@@ -146,6 +146,7 @@ svg { display: block; width: 1.5rem; height: 1.5rem; }
     overflow: hidden;
 }
 .hero-eyebrow { display: flex; align-items: center; align-self: flex-start; gap: var(--space-2); margin: 0; color: var(--hero-muted); font-size: .75rem; font-weight: 500; line-height: 1.75; letter-spacing: .04em; }
+.hero-content { display: contents; }
 .hero-eyebrow > span { width: .3125rem; height: .3125rem; flex: 0 0 .3125rem; border-radius: 50%; background: #c8d7ad; box-shadow: 0 0 0 4px #dbe8c514; }
 .hero h1 { margin: var(--space-3) 0 0; font-size: 1.5rem; font-weight: 500; line-height: 1.5; letter-spacing: .02em; text-wrap: balance; text-shadow: 0 1px 12px #07282240; }
 .hero-aside { position: absolute; inset: var(--space-8) var(--space-10) auto auto; display: flex; align-items: center; gap: var(--space-4); color: #f8f7ed; }
@@ -304,16 +305,37 @@ svg { display: block; width: 1.5rem; height: 1.5rem; }
 .hero:fullscreen .greeting strong { font-size: clamp(2rem, 6vw, 5rem); }
 .hero:fullscreen .greeting p { font-size: clamp(.875rem, 2vw, 1.5rem); }
 
-@media (max-width: 44rem) and (orientation: portrait) {
-    .hero:fullscreen { padding: var(--space-6); }
-    .hero:fullscreen .hero-aside { top: var(--space-6); right: var(--space-6); }
-    .hero:fullscreen .hero-eyebrow { max-width: calc(100% - 7rem); font-size: .6875rem; }
-    .hero:fullscreen .countdown { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-3); }
-    .hero:fullscreen .time-unit { padding: var(--space-4) var(--space-2); }
-    .hero:fullscreen .time-unit dd { font-size: clamp(1.75rem, 10vw, 3.5rem); }
-    .hero:fullscreen .time-unit--days { grid-column: 1 / -1; justify-items: center; padding: 0; }
-    .hero:fullscreen .time-unit--days dd { font-size: clamp(4.5rem, min(26vw, 23vh), 9rem); text-align: center; }
-    .hero:fullscreen .time-unit--days dt { padding-left: 0; }
+@media (orientation: portrait) {
+    .hero:fullscreen { padding: 0; }
+    /* Rotate the inner scene: browsers prohibit transforms on the fullscreen host. */
+    .hero:fullscreen .hero-content {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        display: flex;
+        flex-direction: column;
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        height: 100dvw;
+        padding: clamp(1rem, 4vmin, 1.5rem);
+        background: inherit;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center;
+    }
+    .hero:fullscreen .hero-aside { top: clamp(1rem, 4vmin, 1.5rem); right: clamp(1rem, 4vmin, 1.5rem); }
+    .hero:fullscreen .hero-eyebrow { max-width: calc(100% - 8rem); font-size: .75rem; }
+    .hero:fullscreen h1 { margin-top: var(--space-3); font-size: clamp(1.25rem, 3vmax, 2rem); }
+    .hero:fullscreen .hero-timer { margin-block: clamp(.75rem, 3vmin, 1.25rem); }
+    .hero:fullscreen .countdown { gap: clamp(.75rem, 2vmax, 1.5rem); }
+    .hero:fullscreen .time-unit { gap: var(--space-2); padding: clamp(.5rem, 3vmin, 1rem); }
+    .hero:fullscreen .time-unit dd { font-size: clamp(2rem, min(8vmax, 14vmin), 9rem); }
+    .hero:fullscreen .time-unit--days { padding: 0; }
+    .hero:fullscreen .time-unit--days dd { font-size: clamp(4.5rem, min(17vmax, 28vmin), 17rem); }
+    .hero:fullscreen .hero-meta { font-size: .75rem; }
+    .hero:fullscreen .hero-meta-note { display: inline; }
+    .hero:fullscreen .greeting strong { font-size: clamp(2rem, 6vmax, 3.5rem); }
+    .hero:fullscreen .greeting p { font-size: clamp(.875rem, 2vmax, 1.125rem); }
 }
 
 @media (prefers-contrast: more) {
