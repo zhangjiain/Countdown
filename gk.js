@@ -26,6 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const hours = document.getElementById('hours');
     const minutes = document.getElementById('minutes');
     const seconds = document.getElementById('seconds');
+    const clockHourHand = document.getElementById('clock-hour-hand');
+    const clockMinuteHand = document.getElementById('clock-minute-hand');
+    const clockSecondHand = document.getElementById('clock-second-hand');
+    const clockDigital = document.getElementById('clock-digital');
     const weekdayFormat = new Intl.DateTimeFormat('zh-CN', {
         weekday: 'long',
         timeZone: 'Asia/Shanghai',
@@ -60,6 +64,24 @@ document.addEventListener('DOMContentLoaded', () => {
         hours.textContent = String(Math.floor(remaining % SECONDS_PER_DAY / SECONDS_PER_HOUR)).padStart(2, '0');
         minutes.textContent = String(Math.floor(remaining % SECONDS_PER_HOUR / 60)).padStart(2, '0');
         seconds.textContent = String(remaining % 60).padStart(2, '0');
+    }
+
+    function updateClock() {
+        const now = new Date(Date.now() + BEIJING_OFFSET);
+        const hour = now.getUTCHours();
+        const minute = now.getUTCMinutes();
+        const second = now.getUTCSeconds();
+        clockHourHand.setAttribute('transform', `rotate(${(hour % 12) * 30 + minute / 2 + second / 120} 60 60)`);
+        clockMinuteHand.setAttribute('transform', `rotate(${minute * 6 + second / 10} 60 60)`);
+        clockSecondHand.setAttribute('transform', `rotate(${second * 6} 60 60)`);
+        const time = [hour, minute, second].map((value) => String(value).padStart(2, '0')).join(':');
+        clockDigital.textContent = time;
+        clockDigital.dateTime = `${now.toISOString().slice(0, 10)}T${time}+08:00`;
+    }
+
+    function updateDisplays() {
+        updateCountdown();
+        updateClock();
     }
 
     const quote = document.getElementById('hitokoto');
@@ -151,6 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateFullscreenButton();
         document.addEventListener('fullscreenchange', () => {
             updateFullscreenButton();
+            updateDisplays();
             if (!document.fullscreenElement) {
                 unlockScreenOrientation();
             }
@@ -178,8 +201,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    updateDisplays();
+    setInterval(updateDisplays, 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateDisplays(); });
+    document.addEventListener('resume', updateDisplays);
+    window.addEventListener('pageshow', updateDisplays);
     startWallpaper(hero);
 
     quoteButton.hidden = false;

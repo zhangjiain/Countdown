@@ -4,7 +4,10 @@ function startWallpaper(hero) {
     const CACHE_NAME = 'countdown-wallpaper-images-v1';
     const MINUTE = 60000;
     const RETRY = 15000;
+    const themedAsset = 'assets/wallpapers/gaokao-study-fallback.png';
+    const themedId = new URL(themedAsset, document.baseURI || 'https://countdown.invalid/').href;
     const fallbacks = new Map([
+        [themedId, themedAsset],
         ['https://browser6.qhimg.com/bdr/__85/t011dc08075b491a3f9.jpg', 'assets/wallpapers/360-1.jpg'],
         ['https://browser6.qhimg.com/t017790a05d64295077.jpg', 'assets/wallpapers/360-2.jpg'],
         ['https://browser6.qhimg.com/bdr/__85/t01dded7f8123abf8d7.jpg', 'assets/wallpapers/360-3.jpg'],
@@ -12,6 +15,7 @@ function startWallpaper(hero) {
     const normalize = (value) => {
         try {
             if (typeof value !== 'string' || !value.trim()) return null;
+            if (value === themedId) return themedId;
             const url = new URL(value);
             if (!['http:', 'https:'].includes(url.protocol)) return null;
             url.protocol = 'https:';
@@ -110,7 +114,7 @@ function startWallpaper(hero) {
 
     function trimPrepared() {
         for (const [id, resource] of prepared) {
-            if (prepared.size <= 6) break;
+            if (prepared.size <= fallbacks.size + 3) break;
             if (id === current || fallbacks.has(id)) continue;
             prepared.delete(id);
             release(resource);
@@ -244,6 +248,10 @@ function startWallpaper(hero) {
         if ((gallery.length ? gallery : [...fallbacks.keys()]).every((id) => history.has(id))) {
             history.clear();
             if (current || previous) history.add(current || previous);
+        }
+        if (!current && themedId !== previous && !history.has(themedId)) {
+            if (prepared.has(themedId)) return apply(themedId);
+            if (preparing.has(themedId)) return false;
         }
         const choices = [...prepared.keys()].filter((id) => id !== (current || previous));
         const unseen = choices.filter((id) => !history.has(id));

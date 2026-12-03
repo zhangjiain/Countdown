@@ -76,6 +76,47 @@
                     <strong>高考进行中</strong>
                     <p>愿你从容下笔，发挥出自己的水平。</p>
                 </div>
+                <figure class="fullscreen-clock" aria-label="当前北京时间">
+                    <svg class="clock-dial" viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="clock-face" cx="60" cy="60" r="57"/>
+                        <g class="clock-marks">
+                            <path d="M60 9v5"/>
+                            <path d="M60 9v5" transform="rotate(30 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(60 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(90 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(120 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(150 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(180 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(210 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(240 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(270 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(300 60 60)"/>
+                            <path d="M60 9v5" transform="rotate(330 60 60)"/>
+                        </g>
+                        <g class="clock-numerals">
+                            <text x="79.5" y="26.2">1</text>
+                            <text x="93.8" y="40.5">2</text>
+                            <text x="99" y="60">3</text>
+                            <text x="93.8" y="79.5">4</text>
+                            <text x="79.5" y="93.8">5</text>
+                            <text x="60" y="99">6</text>
+                            <text x="40.5" y="93.8">7</text>
+                            <text x="26.2" y="79.5">8</text>
+                            <text x="21" y="60">9</text>
+                            <text x="26.2" y="40.5">10</text>
+                            <text x="40.5" y="26.2">11</text>
+                            <text x="60" y="21">12</text>
+                        </g>
+                        <line class="clock-hand clock-hand--hour" id="clock-hour-hand" x1="60" y1="60" x2="60" y2="36"/>
+                        <line class="clock-hand clock-hand--minute" id="clock-minute-hand" x1="60" y1="60" x2="60" y2="27"/>
+                        <line class="clock-hand clock-hand--second" id="clock-second-hand" x1="60" y1="68" x2="60" y2="19"/>
+                        <circle class="clock-pin" cx="60" cy="60" r="2.7"/>
+                    </svg>
+                    <figcaption>
+                        <time id="clock-digital">00:00:00</time>
+                        <span>北京时间</span>
+                    </figcaption>
+                </figure>
                 <noscript><p>请启用 JavaScript 查看实时倒计时。</p></noscript>
             </div>
 

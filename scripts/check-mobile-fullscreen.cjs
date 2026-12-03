@@ -6,17 +6,21 @@ const vm = require('node:vm');
 const listeners = new Map();
 const elements = new Map();
 const hero = makeElement('hero');
+const intervals = [];
+let now = Date.parse('2026-12-03T04:15:30Z');
+class Clock extends Date { static now() { return now; } }
 
 function makeElement(id) {
     return {
         id,
         hidden: false,
         textContent: id === 'quote-source' ? '一言' : '',
+        attributes: new Map(),
         style: {
             setProperty() {},
             removeProperty() {},
         },
-        setAttribute() {},
+        setAttribute(name, value) { this.attributes.set(name, value); },
         removeAttribute() {},
         addEventListener(type, listener) {
             listeners.set(`${id}:${type}`, listener);
@@ -69,7 +73,7 @@ const screen = {
 
 const context = {
     AbortSignal: { timeout() {} },
-    Date,
+    Date: Clock,
     Image: class {
         async decode() {
             throw new Error('Image loading is outside this harness');
@@ -81,6 +85,11 @@ const context = {
     Promise,
     URL,
     document,
+    window: {
+        addEventListener(type, listener) {
+            listeners.set(`window:${type}`, listener);
+        },
+    },
     fetch: async () => {
         throw new Error('Network is outside this harness');
     },
@@ -92,7 +101,7 @@ const context = {
     },
     screen,
     startWallpaper() {},
-    setInterval() {},
+    setInterval(callback, delay) { intervals.push({ callback, delay }); },
     setTimeout() {},
 };
 
@@ -101,6 +110,25 @@ vm.runInNewContext(source, context, { filename: 'gk.js' });
 
 async function main() {
     listeners.get('document:DOMContentLoaded')();
+    assert.equal(elements.get('clock-digital').textContent, '12:15:30', 'clock uses Beijing time');
+    assert.equal(elements.get('clock-digital').dateTime, '2026-12-03T12:15:30+08:00', 'clock exposes a valid Beijing datetime');
+    assert.equal(elements.get('clock-hour-hand').attributes.get('transform'), 'rotate(7.75 60 60)');
+    assert.equal(elements.get('clock-minute-hand').attributes.get('transform'), 'rotate(93 60 60)');
+    assert.equal(elements.get('clock-second-hand').attributes.get('transform'), 'rotate(180 60 60)');
+    const tick = intervals.find((interval) => interval.delay === 1000).callback;
+    now += 1000;
+    tick();
+    assert.equal(elements.get('clock-digital').textContent, '12:15:31');
+    assert.equal(elements.get('clock-second-hand').attributes.get('transform'), 'rotate(186 60 60)');
+    now = Date.parse('2026-12-03T16:00:00Z');
+    tick();
+    assert.equal(elements.get('clock-digital').textContent, '00:00:00', 'clock handles Beijing midnight');
+    assert.equal(elements.get('clock-digital').dateTime, '2026-12-04T00:00:00+08:00', 'machine-readable date rolls over at Beijing midnight');
+    assert.equal(elements.get('clock-hour-hand').attributes.get('transform'), 'rotate(0 60 60)');
+    now = Date.parse('2027-06-08T04:15:30Z');
+    tick();
+    assert.equal(elements.get('greeting').hidden, false);
+    assert.equal(elements.get('clock-digital').textContent, '12:15:30', 'clock keeps ticking during the exam');
     await listeners.get('fullscreen-toggle:click')();
 
     assert.equal(document.fullscreenElement, hero, 'only the countdown card should enter fullscreen');
@@ -130,7 +158,7 @@ async function main() {
     await listeners.get('fullscreen-toggle:click')();
     assert.equal(document.fullscreenElement, null);
     assert.equal(elements.get('fullscreen-label').textContent, '全屏');
-    console.log('PASS: card fullscreen, landscape lock, control/native exit, and rejected request');
+    console.log('PASS: Beijing clock hands/ticks/midnight/exam state, card fullscreen, orientation, and exit');
 }
 
 main().catch((error) => {

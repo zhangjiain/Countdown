@@ -7,16 +7,18 @@ const API = 'https://mini.browser.360.cn/newtab/imgsx?tid=1&page=1&uid=0';
 const KEY = 'countdown-wallpaper-360';
 const CACHE_NAME = 'countdown-wallpaper-images-v1';
 const ORIGIN = 'https://countdown.example.test/';
+const THEME_PATH = 'assets/wallpapers/gaokao-study-fallback.png';
+const THEME = ORIGIN + THEME_PATH;
 const MINUTE = 60000;
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'wallpaper.js'), 'utf8');
-const FALLBACKS = new Map([
+const REMOTE_FALLBACKS = new Map([
     [ORIGIN + 'assets/wallpapers/360-1.jpg', 'https://browser6.qhimg.com/bdr/__85/t011dc08075b491a3f9.jpg'],
     [ORIGIN + 'assets/wallpapers/360-2.jpg', 'https://browser6.qhimg.com/t017790a05d64295077.jpg'],
     [ORIGIN + 'assets/wallpapers/360-3.jpg', 'https://browser6.qhimg.com/bdr/__85/t01dded7f8123abf8d7.jpg'],
 ]);
+const FALLBACKS = new Map([[THEME, THEME], ...REMOTE_FALLBACKS]);
 const URLS = ['first', 'second', 'third'].map(name => 'https://browser6.qhimg.com/' + name + '.jpg');
 const payloadFor = urls => ({ code: 200, data: { list: urls.map(img => ({ img })) } });
-const canonical = value => FALLBACKS.get(value) || value;
 const freshState = () => ({ storage: new Map(), caches: new Map() });
 
 function eventTarget() {
@@ -36,6 +38,12 @@ function eventTarget() {
 
 async function scenario(options = {}) {
     const state = options.state || freshState();
+    const baseURI = options.baseURI || ORIGIN;
+    const themeId = new URL(THEME_PATH, baseURI).href;
+    const fallbacks = new Map([[themeId, themeId], ...[...REMOTE_FALLBACKS].map(([local, id]) => [
+        new URL(local.slice(ORIGIN.length), baseURI).href, id,
+    ])]);
+    const canonical = value => fallbacks.get(value) || value;
     let now = Date.parse('2026-12-03T04:00:00Z');
     let nextTimer = 0;
     let nextObjectURL = 0;
@@ -53,8 +61,8 @@ async function scenario(options = {}) {
     const objectURLs = new Map();
     const revoked = new Set();
     const windowEvents = eventTarget();
-    const document = Object.assign(eventTarget(), { hidden: false, baseURI: ORIGIN });
-    const absolute = value => new URL(typeof value === 'string' ? value : value.url, ORIGIN).href;
+    const document = Object.assign(eventTarget(), { hidden: false, baseURI });
+    const absolute = value => new URL(typeof value === 'string' ? value : value.url, baseURI).href;
     const logicalSource = value => objectURLs.get(value)?.sourceUrl || absolute(value);
     const imageFails = value => broken.has(canonical(logicalSource(value)));
     const imageHangs = value => hanging.has(canonical(logicalSource(value)));
@@ -88,9 +96,10 @@ async function scenario(options = {}) {
         async json() { return typeof this.body === 'string' ? JSON.parse(this.body) : this.body; }
     }
     const imageResponse = url => {
-        const blob = new Blob(['original image bytes: ' + url], { type: 'image/jpeg' });
+        const type = url.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        const blob = new Blob(['original image bytes: ' + url], { type });
         blob.sourceUrl = url;
-        return new TestResponse(blob);
+        return new TestResponse(blob, { headers: { 'Content-Type': type } });
     };
     if (options.cachedImages) {
         state.caches.set(CACHE_NAME, new Map(options.cachedImages.map(url => [url, imageResponse(url)])));
@@ -152,7 +161,7 @@ async function scenario(options = {}) {
     const context = vm.createContext({
         Date: Clock, URL: TestURL, JSON, Set, Map, Array, Math: Object.assign(Object.create(Math), { random: () => 0 }),
         Blob, Response: TestResponse, Headers, AbortController, AbortSignal,
-        document, location: new URL(ORIGIN),
+        document, location: new URL(baseURI),
         addEventListener: windowEvents.addEventListener,
         removeEventListener: windowEvents.removeEventListener,
         localStorage: {
@@ -181,7 +190,7 @@ async function scenario(options = {}) {
                 });
                 return new TestResponse(options.payload || payloadFor(URLS));
             }
-            if (options.remoteImagesFail && !FALLBACKS.has(url)) throw new Error('Image network unavailable');
+            if (options.remoteImagesFail && !fallbacks.has(url)) throw new Error('Image network unavailable');
             return imageResponse(url);
         },
         Image: TestImage,
@@ -197,7 +206,7 @@ async function scenario(options = {}) {
     for (const method of Object.values(controller)) assert.equal(typeof method, 'function');
     await settle();
     return {
-        state, controller, requests, decoded, paints, properties, timers, revoked, objectURLs,
+        state, controller, requests, decoded, paints, properties, timers, revoked, objectURLs, fallbacks, themeId,
         document, windowEvents, settle, broken,
         current: () => paints.at(-1)?.id,
         async releaseAPI(payload = options.payload || payloadFor(URLS)) {
@@ -246,7 +255,7 @@ async function scenario(options = {}) {
     };
 }
 
-function assertFallback(result, message) { assert.ok([...FALLBACKS.values()].includes(result.current()), message); }
+function assertFallback(result, message) { assert.ok([...result.fallbacks.values()].includes(result.current()), message); }
 function requestCount(result, url) { return result.requests.filter(request => request.url === url).length; }
 
 async function main() {
@@ -278,10 +287,10 @@ async function main() {
 
     // The real API's first three IDs are also the bundled fallback IDs. Unlike a
     // disjoint synthetic gallery, they cannot hide startup ordering behind live promotion.
-    const realURLs = [...FALLBACKS.values()];
+    const realURLs = [...REMOTE_FALLBACKS.values()];
     const overlapState = freshState();
     for (let load = 0; load < 2; load += 1) {
-        const result = await scenario({ state: overlapState, payload: payloadFor(realURLs) });
+        const result = await scenario({ state: overlapState, payload: payloadFor(realURLs), broken: [THEME] });
         assert.equal(result.current(), realURLs[load], 'the real overlapping pool advances on consecutive reloads');
         result.stop();
     }
@@ -289,13 +298,13 @@ async function main() {
         storage: new Map(overlapState.storage),
         caches: new Map([...overlapState.caches].map(([name, entries]) => [name, new Map(entries)])),
     };
-    const staggered = await scenario({ state: thirdReloadState, payload: payloadFor(realURLs), deferred: [realURLs[2]] });
+    const staggered = await scenario({ state: thirdReloadState, payload: payloadFor(realURLs), deferred: [realURLs[2]], broken: [THEME] });
     assert.equal(staggered.paints.length, 0, 'do not show a fast seen fallback while the only unseen image is still decoding');
     await staggered.releaseDecode(realURLs[2]);
     assert.equal(staggered.paints[0]?.id, realURLs[2], 'the third reload first displays the slow unseen image');
     assert.equal(staggered.current(), realURLs[2], 'the unseen image remains selected after all preparation settles');
     staggered.stop();
-    const unseenFails = await scenario({ state: overlapState, payload: payloadFor(realURLs), deferred: [realURLs[2]] });
+    const unseenFails = await scenario({ state: overlapState, payload: payloadFor(realURLs), deferred: [realURLs[2]], broken: [THEME] });
     assert.equal(unseenFails.paints.length, 0, 'a pending unseen image still gets priority when it may fail');
     await unseenFails.releaseDecode(realURLs[2], { fail: true });
     assert.equal(unseenFails.paints[0]?.id, realURLs[0], 'failure of the only unseen image promptly displays a usable alternative');
@@ -378,7 +387,7 @@ async function main() {
     for (const payload of [{ code: 500 }, { code: 200, data: { list: [] } },
         { code: 200, data: { list: {} } }, { code: 200, data: { list: [{ img: 'javascript:alert(1)' }, { img: null }] } }]) {
         const result = await scenario({ payload });
-        assertFallback(result, 'invalid API payloads use a bundled 360 wallpaper');
+        assertFallback(result, 'invalid API payloads use a bundled wallpaper');
         assert.ok(result.requests.every(({ url }) => url === API || FALLBACKS.has(url)), 'invalid image entries never become image requests');
         result.stop();
     }
@@ -386,14 +395,39 @@ async function main() {
     for (const apiMode of ['error', 'http-error', 'hang', 'json-hang']) {
         const result = await scenario({ apiMode });
         assertFallback(result, 'API errors or a pending request cannot block prepared fallback display');
+        assert.equal(result.current(), THEME, 'a fresh API outage starts with the Gaokao-themed background');
         const ids = [result.current()];
-        await result.advance(MINUTE);
-        ids.push(result.current());
-        await result.advance(MINUTE);
-        ids.push(result.current());
-        assert.equal(new Set(ids).size, 3, 'all three bundled images rotate while the API is unavailable');
-        assert.ok(requestCount(result, API) <= 10, 'failed API requests back off instead of retrying every tick');
+        for (let rotation = 1; rotation < FALLBACKS.size; rotation += 1) {
+            await result.advance(MINUTE);
+            ids.push(result.current());
+        }
+        assert.equal(new Set(ids).size, FALLBACKS.size, 'all four bundled images rotate while the API is unavailable');
+        assert.ok(requestCount(result, API) <= 14, 'failed API requests back off instead of retrying every tick');
         result.stop();
+    }
+
+    const themedStart = await scenario({ apiMode: 'error', deferred: [THEME] });
+    assert.equal(themedStart.paints.length, 0, 'fresh outage waits for the preferred theme while other fallback images finish first');
+    await themedStart.releaseDecode(THEME);
+    assert.equal(themedStart.paints[0]?.id, THEME, 'the first outage paint uses the Gaokao theme');
+    const themePaints = themedStart.paints.length;
+    await themedStart.advance(MINUTE - 1);
+    assert.equal(themedStart.paints.length, themePaints, 'the themed fallback stays visible for the full interval');
+    await themedStart.advance(1);
+    assert.equal(themedStart.paints.length, themePaints + 1, 'themed outage display retains automatic 60-second rotation');
+    assert.notEqual(themedStart.current(), THEME, 'outage rotation advances from the theme to another bundled image');
+    themedStart.stop();
+
+    for (const baseURI of ['http://127.0.0.1:4173/preview/', 'file:///C:/Countdown/index.html']) {
+        const preview = await scenario({ baseURI, apiMode: 'error' });
+        assert.equal(preview.current(), preview.themeId, 'the theme uses the preview page base URI');
+        assert.equal(JSON.parse(preview.state.storage.get(KEY)).url, preview.themeId, 'preserve the exact local theme URL in saved history');
+        assert.equal(requestCount(preview, preview.themeId), 1, 'load the themed fallback through the original HTTP/file preview URL');
+        assert.ok(!preview.requests.some(({ url }) => url.startsWith('https://127.0.0.1')), 'do not upgrade a local HTTP preview asset to HTTPS');
+        preview.stop();
+        const reloaded = await scenario({ baseURI, apiMode: 'error', state: preview.state });
+        assert.notEqual(reloaded.current(), preview.themeId, 'preview reload honors the saved themed URL and avoids repeating it');
+        reloaded.stop();
     }
 
     const recovered = await scenario({ apiMode: 'error' });
@@ -410,7 +444,7 @@ async function main() {
     assert.ok(cached.decoded.some(url => URLS.includes(url)), 'a later offline load prepares previously cached API image bytes');
     assert.ok(cached.decoded.includes(URLS[1]), 'reload decodes an image prepared by the previous visit');
     assert.equal(requestCount(cached, URLS[1]), 0, 'a cached image does not need another network request');
-    for (let rotation = 0; rotation < 3 && !URLS.includes(cached.current()); rotation += 1) await cached.advance(MINUTE);
+    for (let rotation = 0; rotation < FALLBACKS.size && !URLS.includes(cached.current()); rotation += 1) await cached.advance(MINUTE);
     assert.ok(URLS.includes(cached.current()), 'automatic offline rotation reaches the cached API images');
     assert.notEqual(cached.current(), prior, 'offline reload also avoids its previous image');
     cached.stop();
@@ -498,7 +532,7 @@ async function main() {
     assert.equal(pageLifecycle.document.listenerCount() + pageLifecycle.windowEvents.listenerCount(), 0, 'leaving the page removes wallpaper listeners');
     assert.equal(pageLifecycle.revoked.size, pageLifecycle.objectURLs.size, 'leaving the page releases prepared images');
 
-    console.log('PASS: 360 parsing/HTTPS, reload and 70-image history, 60s rotation, Blob cache, offline fallbacks, bounded retries, lifecycle events, and cleanup');
+    console.log('PASS: 360 parsing/HTTPS, reload and 70-image history, 60s rotation, Blob cache, Gaokao fallback and previews, bounded retries, lifecycle events, and cleanup');
 }
 
 main().catch(error => { console.error('FAIL: ' + error.stack); process.exitCode = 1; });
