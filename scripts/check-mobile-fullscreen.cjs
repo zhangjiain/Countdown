@@ -91,6 +91,7 @@ const context = {
         setItem() {},
     },
     screen,
+    startWallpaper() {},
     setInterval() {},
     setTimeout() {},
 };

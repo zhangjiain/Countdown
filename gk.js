@@ -2,95 +2,9 @@ const BEIJING_OFFSET = 8 * 60 * 60 * 1000;
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const SECONDS_PER_HOUR = 60 * 60;
 const QUOTE_URL = 'https://v1.hitokoto.cn/?c=d&c=i&max_length=42';
-const BING_ORIGIN = 'https://cn.bing.com';
-const BING_ARCHIVE_URL = `${BING_ORIGIN}/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN`;
-const WALLPAPER_STORAGE_KEY = 'countdown-wallpaper';
 
 function getExamTime(year, day, hour = 0) {
     return Date.UTC(year, 5, day, hour) - BEIJING_OFFSET;
-}
-
-function getBingImageUrl(path) {
-    if (typeof path !== 'string') {
-        return null;
-    }
-
-    try {
-        const url = new URL(path, BING_ORIGIN);
-        return url.origin === BING_ORIGIN && url.pathname === '/th' && url.searchParams.has('id')
-            ? url.href
-            : null;
-    } catch {
-        return null;
-    }
-}
-
-function startDailyWallpaper(hero) {
-    const dayLength = SECONDS_PER_DAY * 1000;
-    const getBeijingDay = (now) => Math.floor((now + BEIJING_OFFSET) / dayLength);
-    let saved;
-
-    try {
-        saved = JSON.parse(localStorage.getItem(WALLPAPER_STORAGE_KEY));
-    } catch {
-        // The page also works when the browser blocks local storage.
-    }
-
-    async function updateWallpaper() {
-        const now = Date.now();
-        const day = getBeijingDay(now);
-        setTimeout(updateWallpaper, (day + 1) * dayLength - BEIJING_OFFSET - now);
-
-        const previousUrl = getBingImageUrl(saved?.url);
-        let url = saved?.day === day ? previousUrl : null;
-
-        try {
-            if (!url) {
-                // Bing's archive response is not readable cross-origin without a relay.
-                const response = await fetch(`https://proxy.cors.dev/${BING_ARCHIVE_URL}`, {
-                    referrerPolicy: 'no-referrer',
-                    signal: AbortSignal.timeout?.(8000),
-                });
-                if (!response.ok) {
-                    throw new Error('Bing wallpaper archive unavailable');
-                }
-
-                const { images } = await response.json();
-                const candidates = [...new Set(images.map((image) => getBingImageUrl(image?.url)).filter(Boolean))];
-                const alternatives = candidates.filter((candidate) => candidate !== previousUrl);
-                const pool = alternatives.length ? alternatives : candidates;
-                if (!pool.length) {
-                    throw new Error('No Bing wallpapers returned');
-                }
-
-                url = pool[Math.floor(Math.random() * pool.length)];
-            }
-
-            const image = new Image();
-            image.src = url;
-            await image.decode();
-
-            if (day !== getBeijingDay(Date.now())) {
-                return;
-            }
-
-            hero.style.setProperty('--hero-image', `url(${JSON.stringify(url)})`);
-            saved = { day, url };
-        } catch {
-            if (day === getBeijingDay(Date.now())) {
-                hero.style.removeProperty('--hero-image');
-            }
-            return;
-        }
-
-        try {
-            localStorage.setItem(WALLPAPER_STORAGE_KEY, JSON.stringify(saved));
-        } catch {
-            // The current tab can keep the wallpaper even without persistent storage.
-        }
-    }
-
-    updateWallpaper();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -266,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateCountdown();
     setInterval(updateCountdown, 1000);
-    startDailyWallpaper(hero);
+    startWallpaper(hero);
 
     quoteButton.hidden = false;
     quoteButton.addEventListener('click', () => refreshQuote(true));

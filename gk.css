@@ -125,7 +125,7 @@ svg { display: block; width: 1.5rem; height: 1.5rem; }
 .intro-description { margin: 0 0 var(--space-1); color: var(--muted); font-size: .8125rem; line-height: 1.75; text-align: right; }
 
 .hero {
-    --hero-image: url("assets/mountain-dawn.webp");
+    --hero-image: none;
     position: relative;
     display: flex;
     flex-direction: column;
